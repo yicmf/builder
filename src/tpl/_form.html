@@ -423,6 +423,9 @@
 									{
 										$('{$vo.jquery_hide}').hide();///111
 										$('{$vo.jquery_show}').show();
+										// [ZCode 2026-11-28] 新增：别名控件（字段@别名）显隐联动剔除/恢复 name+lay-verify——本项目 layui getValue 仅跳过无 name 元素不排除 disabled，须去 name 才不提交
+										{notempty name='vo.alias_hide'}$('{$vo.alias_hide}').find('select,input,textarea').each(function(){$(this).data('alias_backup_name',this.name).data('alias_backup_verify',$(this).attr('lay-verify')||'').removeAttr('name').removeAttr('lay-verify');});{/notempty}
+										{notempty name='vo.alias_show'}$('{$vo.alias_show}').find('select,input,textarea').each(function(){if(!this.name&&$(this).data('alias_backup_name')!==undefined){this.name=$(this).data('alias_backup_name');$(this).attr('lay-verify',$(this).data('alias_backup_verify'));}});{/notempty}
 									}
 									{/volist}
 
@@ -438,6 +441,9 @@
 								{
 									$('{$vo.jquery_hide}').hide();///111
 									$('{$vo.jquery_show}').show();
+									// [ZCode 2026-11-28] 新增：别名控件（字段@别名）显隐联动剔除/恢复 name+lay-verify——本项目 layui getValue 仅跳过无 name 元素不排除 disabled，须去 name 才不提交
+									{notempty name='vo.alias_hide'}$('{$vo.alias_hide}').find('select,input,textarea').each(function(){$(this).data('alias_backup_name',this.name).data('alias_backup_verify',$(this).attr('lay-verify')||'').removeAttr('name').removeAttr('lay-verify');});{/notempty}
+									{notempty name='vo.alias_show'}$('{$vo.alias_show}').find('select,input,textarea').each(function(){if(!this.name&&$(this).data('alias_backup_name')!==undefined){this.name=$(this).data('alias_backup_name');$(this).attr('lay-verify',$(this).data('alias_backup_verify'));}});{/notempty}
 								}
 								{/volist}
 
@@ -456,6 +462,8 @@
 						{volist name='trigger.data' id='vo' }
 							{eq name='vo.is_show' value = '1'}
 							$('{$vo.jquery_hide}').hide();
+							// [ZCode 2026-11-28] 新增：初始态别名控件（字段@别名）同步剔除 name+lay-verify——页面加载即只提交/校验当前显示项
+							{notempty name='vo.alias_hide'}$('{$vo.alias_hide}').find('select,input,textarea').each(function(){$(this).data('alias_backup_name',this.name).data('alias_backup_verify',$(this).attr('lay-verify')||'').removeAttr('name').removeAttr('lay-verify');});{/notempty}
 							{/eq}
 						{/volist}
 

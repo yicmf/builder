@@ -1086,6 +1086,11 @@ class FormItemBuilder
     // 2026-09-06 拆分重构：自 Edit 迁出；供 Edit 门面跨类转发，可见性由 protected 调整为 public（同 ColumnBuilder::key 先例），参数签名未改动
     public function key($field, $title, $tips, $type, $options = null, $default = '', $verify = null, $size = null, $disabled = null, $placeholder = '')
     {
+    // [ZCode 2026-11-28] 新增：支持「字段@别名」写法——name/提交/数据取值保持原字段名，别名只参与容器 id 生成；setTrigger 目标须写「字段@别名」全称，别名内不要用「,」
+    $alias = null;
+    if (is_string($field) && strpos($field, '@') !== false) {
+        [$field, $alias] = explode('@', $field, 2);
+    }
     if (is_array($verify)) {
         $verify = implode('|', $verify);
     }
@@ -1098,6 +1103,7 @@ class FormItemBuilder
         }
         $key = [
             'field' => $field,
+            'alias' => $alias,
             'title' => $title,
             'tips' => (string)$tips,
             'type' => $type,

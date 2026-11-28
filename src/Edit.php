@@ -144,6 +144,9 @@
 		 * @param string|array $trigger 需要触发的表单项名，目前支持select（单选类型）、text、radio三种
 		 * @param string|array $value 触发的值 单一
 		 * @param string|array $shows 触发后要显示的表单项名，目前不支持普通联动、范围、拖动排序、静态文本
+		 *        [ZCode 2026-11-28] 新增：$shows 支持「字段@别名」定位 key() 中「字段@别名」写法生成的同字段多控件（如 config@1）；
+		 *        被隐藏的别名控件会同步剔除 name/lay-verify（不提交、不校验），显示时恢复；引用须写全称（只写字段名对不上容器 id）；
+		 *        别名内不要用「,」；不与「|」「.」「[:type]」字段语法混用；触发源本身与 checkbox 触发源的目标不支持别名。
 		 * @param string $tpl 执行的js方法
 		 * @return $this
 		 */
@@ -2034,18 +2037,30 @@
 			foreach ($trigger as $key => $trigger_detail) {
 				$jquery_show = [];
 				$jquery_hide = [];
+				// [ZCode 2026-11-28] 新增：收集「字段@别名」参与者的选择器（见 FormItemBuilder::key 别名解析），供模板对隐藏别名控件剔除/恢复 name+lay-verify
+				$alias_show = [];
+				$alias_hide = [];
 				$shows = explode(',', $trigger_detail['show']);
 				foreach ($fields as $_field) {
 					if (in_array($_field, $shows)) {
 						$jquery_show[] = '#' . $this->_jquery_md5($_field);
+						if (strpos($_field, '@') !== false) {
+							$alias_show[] = '#' . $this->_jquery_md5($_field);
+						}
 					} else {
 						$jquery_hide[] = '#' . $this->_jquery_md5($_field);
+						if (strpos($_field, '@') !== false) {
+							$alias_hide[] = '#' . $this->_jquery_md5($_field);
+						}
 					}
 				}
 				$trigger[$key]['value'] = $trigger_detail['value'];
 				$trigger[$key]['show'] = json_encode($shows);
 				$trigger[$key]['jquery_show'] = implode(',', array_unique($jquery_show));
 				$trigger[$key]['jquery_hide'] = implode(',', array_unique($jquery_hide));
+				// [ZCode 2026-11-28] 新增：别名参与者选择器串，无别名时为空串（模板 notempty 守卫不输出任何 JS）
+				$trigger[$key]['alias_show'] = implode(',', array_unique($alias_show));
+				$trigger[$key]['alias_hide'] = implode(',', array_unique($alias_hide));
 				if ($trigger_detail['value'] == $field_key['value']) {
 					$trigger[$key]['is_show'] = 1;
 				} else {
@@ -2101,7 +2116,8 @@
 			// foreach ($this->_keyList as $key => $e) {
 				$pk == $e['field'] && $flag = true;
 				$e['data'] = $this->_data;
-				$e['jquery_id'] = $this->_jquery_md5($e['field']);
+				// [ZCode 2026-11-28] 调整：容器 id 混入「字段@别名」（见 FormItemBuilder::key 别名解析），同字段多控件可被 setTrigger 区分显隐；_jquery_md5 本体不变，无别名表单 md5 输入逐字节不变
+				$e['jquery_id'] = $this->_jquery_md5(is_string($e['field']) && !empty($e['alias']) ? $e['field'] . '@' . $e['alias'] : $e['field']);
 				// 先给默认值
 				if (is_string($e['field']) && !isset($this->_data[$e['field']])) {
 					$e['value'] = $e['default'];
