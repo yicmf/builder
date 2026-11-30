@@ -1531,11 +1531,13 @@
          * @param string|null $tips
          * @param int $default
          * @param string|null $verify
+         * @param array|null $naming [Buddy 2026-11-30] 新增：命名配置 ['name'=>'yunfuye_{version_name}.apk','fields'=>['version_name']]
          * @return $this
          * @author  : 微尘 <yicmf@qq.com>
          */
-        public function keyAttachmentModel($field, $title, $tips = null, $default = 0, $verify = null)
+        public function keyAttachmentModel($field, $title, $tips = null, $default = 0, $verify = null, $naming = null)
         {
+		// [Buddy 2026-11-30] 调整：门面签名补第 6 参 $naming，func_get_args 自动透传
 		$this->formItemBuilder()->keyAttachmentModel(...func_get_args());
 		// 2026-09-06 拆分重构：保持原链式语义，返回 Edit 自身
 		return $this;

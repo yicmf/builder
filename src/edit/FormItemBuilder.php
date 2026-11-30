@@ -1015,14 +1015,20 @@ class FormItemBuilder
      * @param string|null $tips
      * @param int $default
      * @param string|null $verify
+     * @param array|null $naming [Buddy 2026-11-30] 新增：命名配置 ['name'=>'yunfuye_{version_name}.apk','fields'=>['version_name']]，透传供上传时按字段定名
      * @return $this
      * @author  : 微尘 <yicmf@qq.com>
      */
-    public function keyAttachmentModel($field, $title, $tips = null, $default = 0, $verify = null)
+    public function keyAttachmentModel($field, $title, $tips = null, $default = 0, $verify = null, $naming = null)
     {
+        // [Buddy 2026-11-30] 新增：第 6 参 $naming 命名配置透传进 options（不传则与旧行为一致）
         $extensions = '*';
         $remark = '';
-        return $this->key($field, $title, $tips, 'attachment_model', ['remark' => $remark, 'limit' => 1, 'extensions' => $extensions], $default, $verify);
+        $options = ['remark' => $remark, 'limit' => 1, 'extensions' => $extensions];
+        if (!empty($naming)) {
+            $options['naming'] = $naming;
+        }
+        return $this->key($field, $title, $tips, 'attachment_model', $options, $default, $verify);
     }
 
     /**

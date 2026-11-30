@@ -39,6 +39,13 @@
                     ,element = layui.element
                     , upload = layui.upload;
 
+                // [Buddy 2026-11-30] 新增：把字段命名配置渲染为 JS 常量（未配置则为空，走原有随机命名）
+                {php}
+                $naming_cfg = isset($field['options']['naming']) && is_array($field['options']['naming']) ? $field['options']['naming'] : [];
+                echo 'var cfg_name = ' . json_encode($naming_cfg['name'] ?? '', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ';';
+                echo 'var cfg_fields = ' . json_encode(array_values($naming_cfg['fields'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ';';
+                {/php}
+
                 var totalPage = 0;
                 var page = 1;
                 var status = 0;
@@ -57,10 +64,29 @@
                     // }
                     ,
                     choose: function (obj) {
+                        // [Buddy 2026-11-30] 新增：命名配置要求的字段必须已填，否则拦截上传（避免落空文件名）
+                        var naming_values = {};
+                        var naming_missing = [];
+                        if (cfg_name && cfg_fields.length) {
+                            for (var fi = 0; fi < cfg_fields.length; fi++) {
+                                var fv = $.trim($('[name="' + cfg_fields[fi] + '"]').val() || '');
+                                if (fv === '') { naming_missing.push(cfg_fields[fi]); }
+                                naming_values[cfg_fields[fi]] = fv;
+                            }
+                            if (naming_missing.length) {
+                                layer.msg('请先填写：' + naming_missing.join('、'), {time: 3000, anim: 0});
+                                return;
+                            }
+                        }
                         element.progress('uploadProgress', '0%');
                         $('.mask').show();
                         $('.loading').show();
                         var data = this.data;
+                        // [Buddy 2026-11-30] 新增：命名模板与字段值随每次分片上传带给服务端
+                        if (cfg_name) {
+                            data.naming_name = cfg_name;
+                            data.naming_values = JSON.stringify(naming_values);
+                        }
                         var files = obj.pushFile();
                         console.log(files);
                         var LENGTH = 2*1024 * 1024; //每片文件大小
