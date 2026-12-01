@@ -139,6 +139,8 @@ class KeyClosurePinyinTest extends TestCase
             '推广码' => ['推广码', 'tui_guang_ma'],
             '含英文-App板块控制' => ['App板块控制', 'Appban_kuai_kong_zhi'],
             '含英文-POS等级' => ['POS等级', 'POSdeng_ji'],
+            '空串标题' => ['', ''],
+            '纯数字标题' => ['123', '123'],
         ];
     }
 
