@@ -27,3 +27,12 @@ if (!function_exists('url')) {
         return '/' . ltrim((string) $url, '/');
     }
 }
+
+// [Buddy 2026-12-01] 新增：text() 助手桩——FormItemBuilder/View::keyClosure() 依赖该框架全局函数做标题输出，
+//   测试环境无 ThinkPHP，仅回传原串用于断言 field 生成结果（field 由 ChinesePinyin 生成，与 text() 无关）。
+if (!function_exists('text')) {
+    function text($value = '')
+    {
+        return $value;
+    }
+}
