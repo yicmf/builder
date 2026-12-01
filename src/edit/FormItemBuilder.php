@@ -11,6 +11,7 @@
 namespace yicmf\builder\edit;
 
 use Overtrue\Pinyin\Pinyin;
+use yicmf\tools\ChinesePinyin;
 
 /**
  * 表单项构建器
@@ -469,8 +470,10 @@ class FormItemBuilder
      */
     public function keyClosure($title, $closure, $tips = null)
     {
-        $pinyin = new Pinyin();
-        return $this->key($pinyin->permalink($title, '_'), text($title), $tips, $closure);
+        // [Buddy 2026-12-01] 调整：overtrue/pinyin 已从依赖移除，改用项目自带 yicmf\tools\ChinesePinyin，避免 Class not found。
+        $pinyin = new ChinesePinyin();
+        $field  = rtrim($pinyin->transformWithoutTone($title, '_', false), '_');
+        return $this->key($field, text($title), $tips, $closure);
     }
 
     /**

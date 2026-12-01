@@ -12,6 +12,7 @@
 
     use think\facade\Db;
 	use Overtrue\Pinyin\Pinyin;
+	use yicmf\tools\ChinesePinyin;
 	use think\helper\Str;
 
 	class View extends Builder
@@ -139,8 +140,10 @@
 		 */
 		public function keyClosure($title, $closure, $subtitle = '', $opt = [])
 		{
-			$pinyin = new Pinyin();
-			return $this->key($pinyin->permalink($title, '_'), text($title), $subtitle, $closure, $opt);
+			// [Buddy 2026-12-01] 调整：overtrue/pinyin 已从依赖移除，改用项目自带 yicmf\tools\ChinesePinyin，避免 Class not found。
+			$pinyin = new ChinesePinyin();
+			$field  = rtrim($pinyin->transformWithoutTone($title, '_', false), '_');
+			return $this->key($field, text($title), $subtitle, $closure, $opt);
 		}
 
 		/**
