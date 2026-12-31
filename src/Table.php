@@ -3416,6 +3416,7 @@ EOF;
      */
     protected function _setMenu()
     {
+        // [WorkBuddy 2026-12-31] 调整：修复下方 module 分支闭包内 "$query > where(...)" 漏写 -> 的笔误（本意 $query->where(...)；module 为真时会调用未定义函数 where() 报错，且 module 过滤从未生效）
         $get = $this->request->except(explode(',', 'v,m,status'), 'get');
         if (!empty($get)) {
             $menu_param = http_build_query($get);
@@ -3428,7 +3429,7 @@ EOF;
             ->where('action', $this->request->action())
             ->when($this->module, function ($query) {
                 // 满足条件后执行
-                $query > where('module', $this->module);
+                $query->where('module', $this->module);
             }, function ($query) {
                 // 不满足条件执行
                 $query->where('controller', str_replace('.', '/', $this->request->controller()));

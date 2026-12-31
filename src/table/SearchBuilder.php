@@ -406,13 +406,20 @@ class SearchBuilder
      */
     public function searchOrder($request, $order)
     {
+        // [WorkBuddy 2026-12-31] 调整：order_field/order 请求参数原先原样拼接 ORDER BY 字符串，存在 SQL 注入面；
+        // 改为白名单校验——order_field 仅允许标识符（字母/数字/下划线/点，禁止空格、括号、引号等），order 仅允许 asc/desc（大小写不敏感），
+        // 校验不过回落默认排序（$order / 'id DESC'）；合法输入输出与原实现一致
+        $result = !$order ? 'id DESC' : $order;
         if ($request->has('order_field')) {
-            return $request->param('order_field') . ' ' . $request->param('order');
-        } elseif (!$order) {
-            return 'id DESC';
-        } else {
-            return $order;
+            $orderField = (string) $request->param('order_field');
+            $orderDir = strtolower((string) $request->param('order'));
+            $fieldValid = preg_match('/^[A-Za-z_][A-Za-z0-9_.]{0,63}$/', $orderField) === 1;
+            $dirValid = in_array($orderDir, ['asc', 'desc'], true);
+            if ($fieldValid && $dirValid) {
+                $result = $orderField . ' ' . $orderDir;
+            }
         }
+        return $result;
     }
 
     /**

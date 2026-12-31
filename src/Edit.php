@@ -1855,6 +1855,7 @@
 		 */
 		public function fetch($template = '', $vars = [])
 		{
+			// [WorkBuddy 2026-12-31] 调整：下方父级菜单查询原调用未导入的 MenuModel::where(...)（包内无此类，menu.pid 非零即 Class not found），改用 Db::name('menu') 与上方 $menu 查询及 View::fetch 同口径
 			if ($this->request->has('ajax')) {
 				$field = $this->request->param('ajax');
 				foreach ($this->formItemBuilder()->getKeyList() as $item) { // 2026-09-06 拆分重构：改为从FormItemBuilder读取
@@ -1894,7 +1895,8 @@
 						$this->assign('menu_group_title', $menu['group']);
 					}
 					if ($menu['pid']) {
-						$p_menu = MenuModel::where('status', 1)
+						// [WorkBuddy 2026-12-31] 调整：MenuModel 未导入（yicmf\builder 命名空间下不存在该类），改用 Db::name('menu')
+						$p_menu = Db::name('menu')->where('status', 1)
 							->where('id', $menu['pid'])
 							->find();
 						if ($p_menu) {
